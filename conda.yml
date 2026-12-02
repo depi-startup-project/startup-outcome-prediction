@@ -1,0 +1,15 @@
+name: depi-5
+channels:
+  - conda-forge
+dependencies:
+  - python=3.10
+  - pandas
+  - numpy
+  - scipy
+  - scikit-learn
+  - matplotlib
+  - seaborn
+  - pyarrow
+  - mlflow
+  - jupyter
+  - pip

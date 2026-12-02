@@ -9,12 +9,12 @@ Predicting whether a startup will stay operating, be acquired, or close, to help
 
 | Phase | Description | Status |
 |---|---|---|
-| 1 | Business Understanding | ✅ Done (below) |
-| 2 | Data Understanding | ⬜ |
-| 3 | Data Cleaning and Enrichment (API + scraping) | ⬜ |
-| 4 | Feature Engineering (incl. NLP) | ⬜ |
-| 5 | Modeling | ⬜ |
-| 6 | Evaluation and Delivery | ⬜ |
+| 1 | Business Understanding | 🚧 In progress |
+| 2 | Data Understanding | 🚧 In progress |
+| 3 | Data Preparation | ⬜ |
+| 4 | Modeling | ⬜ |
+| 5 | Evaluation | ⬜ |
+| 6 | Deployment | ⬜ |
 
 ## Project Structure
 

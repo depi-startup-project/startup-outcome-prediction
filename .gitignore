@@ -8,3 +8,7 @@ data/raw/
 data/processed/
 .vscode/
 .DS_Store
+mlflow.db
+mlruns/
+models/*.pkl
+models/*.joblib
