@@ -1,0 +1,241 @@
+{
+  "modeling_window": [
+    2005,
+    2009
+  ],
+  "rows": 10230,
+  "target_counts": {
+    "Operating": 7093,
+    "Acquired": 1884,
+    "Closed": 1253
+  },
+  "key_checks": [
+    {
+      "table": "funding_rounds",
+      "column": "object_id",
+      "rows": 52928,
+      "orphan_%": 0.57
+    },
+    {
+      "table": "offices",
+      "column": "object_id",
+      "rows": 112718,
+      "orphan_%": 0.0
+    },
+    {
+      "table": "degrees",
+      "column": "object_id",
+      "rows": 109610,
+      "orphan_%": 0.51
+    },
+    {
+      "table": "milestones",
+      "column": "object_id",
+      "rows": 39456,
+      "orphan_%": 0.88
+    },
+    {
+      "table": "acquisitions",
+      "column": "acquired_object_id",
+      "rows": 9561,
+      "orphan_%": 0.18
+    },
+    {
+      "table": "acquisitions",
+      "column": "acquiring_object_id",
+      "rows": 9562,
+      "orphan_%": 0.33
+    },
+    {
+      "table": "ipos",
+      "column": "object_id",
+      "rows": 1254,
+      "orphan_%": 1.2
+    },
+    {
+      "table": "relationships",
+      "column": "person_object_id",
+      "rows": 402878,
+      "orphan_%": 0.23
+    },
+    {
+      "table": "relationships",
+      "column": "relationship_object_id",
+      "rows": 402878,
+      "orphan_%": 0.57
+    }
+  ],
+  "missingness_vs_target": [
+    {
+      "column": "tag_list",
+      "missing_%": 55.7,
+      "closed_%_when_missing": 11.1,
+      "closed_%_when_present": 13.7,
+      "chi2_p": 0.00035069005766105385,
+      "informative": true
+    },
+    {
+      "column": "state_code",
+      "missing_%": 39.4,
+      "closed_%_when_missing": 13.5,
+      "closed_%_when_present": 11.4,
+      "chi2_p": 3.033230150077456e-45,
+      "informative": true
+    },
+    {
+      "column": "description",
+      "missing_%": 30.2,
+      "closed_%_when_missing": 13.4,
+      "closed_%_when_present": 11.7,
+      "chi2_p": 6.190882591060768e-05,
+      "informative": true
+    },
+    {
+      "column": "founded_at",
+      "missing_%": 21.7,
+      "closed_%_when_missing": 15.6,
+      "closed_%_when_present": 11.3,
+      "chi2_p": 2.730601223423287e-07,
+      "informative": true
+    },
+    {
+      "column": "city",
+      "missing_%": 9.9,
+      "closed_%_when_missing": 19.2,
+      "closed_%_when_present": 11.5,
+      "chi2_p": 1.6657451715601722e-14,
+      "informative": true
+    },
+    {
+      "column": "country_code",
+      "missing_%": 6.2,
+      "closed_%_when_missing": 21.8,
+      "closed_%_when_present": 11.6,
+      "chi2_p": 1.23686131795779e-13,
+      "informative": true
+    },
+    {
+      "column": "homepage_url",
+      "missing_%": 5.7,
+      "closed_%_when_missing": 3.1,
+      "closed_%_when_present": 12.8,
+      "chi2_p": 3.046477677784961e-13,
+      "informative": true
+    },
+    {
+      "column": "category_code",
+      "missing_%": 4.8,
+      "closed_%_when_missing": 8.4,
+      "closed_%_when_present": 12.4,
+      "chi2_p": 0.0005655394118534488,
+      "informative": true
+    },
+    {
+      "column": "overview",
+      "missing_%": 0.3,
+      "closed_%_when_missing": 3.6,
+      "closed_%_when_present": 12.3,
+      "chi2_p": 0.025655295348799494,
+      "informative": false
+    }
+  ],
+  "anomalies": {
+    "founded_at_missing_%": 21.7,
+    "founded_after_first_round": 758,
+    "founded_before_1900": 0,
+    "first_round_amount_zero_%": 12.9,
+    "first_round_amount_missing_%": 0.0,
+    "overview_garbled_%": 16.76,
+    "description_garbled_%": 0.01
+  },
+  "mann_whitney": [
+    {
+      "feature": "raised_clean",
+      "comparison": "Closed vs Operating",
+      "median_group": 1500000.0,
+      "median_operating": 3000000.0,
+      "p_value": 6.222957313513219e-19
+    },
+    {
+      "feature": "raised_clean",
+      "comparison": "Acquired vs Operating",
+      "median_group": 6000000.0,
+      "median_operating": 3000000.0,
+      "p_value": 5.2790265462603414e-45
+    },
+    {
+      "feature": "days_to_first_round",
+      "comparison": "Closed vs Operating",
+      "median_group": 335.5,
+      "median_operating": 730.0,
+      "p_value": 7.53912098540249e-27
+    },
+    {
+      "feature": "days_to_first_round",
+      "comparison": "Acquired vs Operating",
+      "median_group": 958.0,
+      "median_operating": 730.0,
+      "p_value": 3.359681716283042e-07
+    },
+    {
+      "feature": "first_round_year",
+      "comparison": "Closed vs Operating",
+      "median_group": 2008.0,
+      "median_operating": 2008.0,
+      "p_value": 0.3258362383821284
+    },
+    {
+      "feature": "first_round_year",
+      "comparison": "Acquired vs Operating",
+      "median_group": 2007.0,
+      "median_operating": 2008.0,
+      "p_value": 2.534974105507113e-57
+    }
+  ],
+  "chi_square": [
+    {
+      "feature": "funding_round_type",
+      "levels": 8,
+      "chi2_p": 1.2227385537059998e-64,
+      "cramers_v": 0.129
+    },
+    {
+      "feature": "category_code",
+      "levels": 11,
+      "chi2_p": 1.9939365516681435e-48,
+      "cramers_v": 0.118
+    },
+    {
+      "feature": "country_code",
+      "levels": 11,
+      "chi2_p": 1.0430734967073432e-55,
+      "cramers_v": 0.125
+    },
+    {
+      "feature": "first_round_year",
+      "levels": 5,
+      "chi2_p": 1.367631401977167e-65,
+      "cramers_v": 0.126
+    }
+  ],
+  "leakage_columns": [
+    "status",
+    "closed_at",
+    "funding_total_usd",
+    "funding_rounds",
+    "first_funding_at",
+    "last_funding_at",
+    "milestones",
+    "first_milestone_at",
+    "last_milestone_at",
+    "relationships",
+    "investment_rounds",
+    "invested_companies",
+    "first_investment_at",
+    "last_investment_at"
+  ],
+  "constant_columns": [
+    "entity_type",
+    "parent_id"
+  ]
+}
