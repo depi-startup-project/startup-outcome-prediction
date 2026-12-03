@@ -45,7 +45,7 @@ PROCESSED_DIR = PROJECT_DIR / "data" / "processed"
 PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
 
 COHORT_START_YEAR = 2005
-COHORT_END_YEAR = 2011
+COHORT_END_YEAR = 2009
 TARGET_COL = "Operating_Status"
 CLASSES = ["Operating", "Acquired", "Closed"]
 # Map ORIGINAL `status` values to the 3 proposal classes. `ipo` is NOT merged into Acquired.
@@ -749,8 +749,8 @@ assert (prepared_df["days_to_first_round_clean"].dropna() >= 0).all()
 assert (prepared_df["first_round_raised_clean"].dropna() > 0).all()
 
 # Export clean dataset (retaining NaNs for CV-inside ColumnTransformer in Phase 4)
-parquet_out = PROCESSED_DIR / "startup_features_2005_2011.parquet"
-csv_out = PROCESSED_DIR / "startup_features_2005_2011.csv"
+parquet_out = PROCESSED_DIR / "startup_features_t0.parquet"
+csv_out = PROCESSED_DIR / "startup_features_t0.csv"
 
 prepared_df.to_parquet(parquet_out, index=False)
 prepared_df.to_csv(csv_out, index=False)
@@ -761,7 +761,7 @@ feature_cols = [c for c in prepared_df.columns if c not in meta_cols]
 import json
 cohort_audit["final_rows"] = int(len(prepared_df))
 cohort_audit["class_counts"] = {k: int(v) for k, v in prepared_df[TARGET_COL].value_counts().reindex(CLASSES).fillna(0).items()}
-with open(PROCESSED_DIR / "cohort_audit_2005_2011.json", "w") as f:
+with open(PROCESSED_DIR / "cohort_audit.json", "w") as f:
     json.dump(cohort_audit, f, indent=2)
 
 print("ALL VALIDATION CHECKS PASSED!")
