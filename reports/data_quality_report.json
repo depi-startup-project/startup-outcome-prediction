@@ -63,6 +63,30 @@
       "column": "relationship_object_id",
       "rows": 402878,
       "orphan_%": 0.57
+    },
+    {
+      "table": "investments",
+      "column": "funded_object_id",
+      "rows": 80902,
+      "orphan_%": 0.41
+    },
+    {
+      "table": "investments",
+      "column": "investor_object_id",
+      "rows": 80902,
+      "orphan_%": 0.41
+    },
+    {
+      "table": "funds",
+      "column": "object_id",
+      "rows": 1564,
+      "orphan_%": 1.53
+    },
+    {
+      "table": "investments",
+      "column": "funding_round_id",
+      "rows": 80902,
+      "orphan_%": 0.0
     }
   ],
   "missingness_vs_target": [
@@ -71,6 +95,8 @@
       "missing_%": 55.7,
       "closed_%_when_missing": 11.1,
       "closed_%_when_present": 13.7,
+      "acquired_%_when_missing": 18.6,
+      "acquired_%_when_present": 18.2,
       "chi2_p": 0.00035069005766105385,
       "informative": true
     },
@@ -79,6 +105,8 @@
       "missing_%": 39.4,
       "closed_%_when_missing": 13.5,
       "closed_%_when_present": 11.4,
+      "acquired_%_when_missing": 11.6,
+      "acquired_%_when_present": 22.8,
       "chi2_p": 3.033230150077456e-45,
       "informative": true
     },
@@ -87,6 +115,8 @@
       "missing_%": 30.2,
       "closed_%_when_missing": 13.4,
       "closed_%_when_present": 11.7,
+      "acquired_%_when_missing": 16.1,
+      "acquired_%_when_present": 19.4,
       "chi2_p": 6.190882591060768e-05,
       "informative": true
     },
@@ -95,6 +125,8 @@
       "missing_%": 21.7,
       "closed_%_when_missing": 15.6,
       "closed_%_when_present": 11.3,
+      "acquired_%_when_missing": 17.4,
+      "acquired_%_when_present": 18.7,
       "chi2_p": 2.730601223423287e-07,
       "informative": true
     },
@@ -103,6 +135,8 @@
       "missing_%": 9.9,
       "closed_%_when_missing": 19.2,
       "closed_%_when_present": 11.5,
+      "acquired_%_when_missing": 12.9,
+      "acquired_%_when_present": 19.0,
       "chi2_p": 1.6657451715601722e-14,
       "informative": true
     },
@@ -111,6 +145,8 @@
       "missing_%": 6.2,
       "closed_%_when_missing": 21.8,
       "closed_%_when_present": 11.6,
+      "acquired_%_when_missing": 14.6,
+      "acquired_%_when_present": 18.7,
       "chi2_p": 1.23686131795779e-13,
       "informative": true
     },
@@ -119,6 +155,8 @@
       "missing_%": 5.7,
       "closed_%_when_missing": 3.1,
       "closed_%_when_present": 12.8,
+      "acquired_%_when_missing": 15.7,
+      "acquired_%_when_present": 18.6,
       "chi2_p": 3.046477677784961e-13,
       "informative": true
     },
@@ -127,6 +165,8 @@
       "missing_%": 4.8,
       "closed_%_when_missing": 8.4,
       "closed_%_when_present": 12.4,
+      "acquired_%_when_missing": 14.5,
+      "acquired_%_when_present": 18.6,
       "chi2_p": 0.0005655394118534488,
       "informative": true
     },
@@ -135,6 +175,8 @@
       "missing_%": 0.3,
       "closed_%_when_missing": 3.6,
       "closed_%_when_present": 12.3,
+      "acquired_%_when_missing": 3.6,
+      "acquired_%_when_present": 18.5,
       "chi2_p": 0.025655295348799494,
       "informative": false
     }
@@ -142,11 +184,23 @@
   "anomalies": {
     "founded_at_missing_%": 21.7,
     "founded_after_first_round": 758,
+    "founded_after_first_round_%": 7.41,
+    "negative_days_median": -184.0,
+    "valid_days_to_first_round_median": 862.0,
     "founded_before_1900": 0,
     "first_round_amount_zero_%": 12.9,
     "first_round_amount_missing_%": 0.0,
+    "first_round_amount_tiny_lt_5k": 13,
+    "first_round_amount_tiny_lt_5k_%": 0.13,
     "overview_garbled_%": 16.76,
     "description_garbled_%": 0.01
+  },
+  "relational_summary": {
+    "companies_with_office_record_%": 93.8,
+    "companies_with_multi_offices_%": 10.7,
+    "companies_with_founder_record_%": 58.6,
+    "companies_with_founder_degree_%": 30.8,
+    "companies_with_multiple_same_day_first_rounds": 75
   },
   "mann_whitney": [
     {
@@ -154,28 +208,28 @@
       "comparison": "Closed vs Operating",
       "median_group": 1500000.0,
       "median_operating": 3000000.0,
-      "p_value": 6.222957313513219e-19
+      "p_value": 5.25295707122929e-19
     },
     {
       "feature": "raised_clean",
       "comparison": "Acquired vs Operating",
       "median_group": 6000000.0,
       "median_operating": 3000000.0,
-      "p_value": 5.2790265462603414e-45
+      "p_value": 3.621681036335548e-45
     },
     {
-      "feature": "days_to_first_round",
+      "feature": "days_to_first_round_clean",
       "comparison": "Closed vs Operating",
-      "median_group": 335.5,
-      "median_operating": 730.0,
-      "p_value": 7.53912098540249e-27
+      "median_group": 450.0,
+      "median_operating": 884.0,
+      "p_value": 5.4790869180633535e-28
     },
     {
-      "feature": "days_to_first_round",
+      "feature": "days_to_first_round_clean",
       "comparison": "Acquired vs Operating",
-      "median_group": 958.0,
-      "median_operating": 730.0,
-      "p_value": 3.359681716283042e-07
+      "median_group": 1133.0,
+      "median_operating": 884.0,
+      "p_value": 6.27248556003473e-05
     },
     {
       "feature": "first_round_year",
@@ -196,8 +250,8 @@
     {
       "feature": "funding_round_type",
       "levels": 8,
-      "chi2_p": 1.2227385537059998e-64,
-      "cramers_v": 0.129
+      "chi2_p": 2.4380434577760956e-65,
+      "cramers_v": 0.13
     },
     {
       "feature": "category_code",
@@ -216,26 +270,57 @@
       "levels": 5,
       "chi2_p": 1.367631401977167e-65,
       "cramers_v": 0.126
+    },
+    {
+      "feature": "funded_before_founding",
+      "levels": 2,
+      "chi2_p": 0.00035515111399890645,
+      "cramers_v": 0.039
+    },
+    {
+      "feature": "first_round_amount_is_zero",
+      "levels": 2,
+      "chi2_p": 8.97036676855765e-06,
+      "cramers_v": 0.048
     }
   ],
   "leakage_columns": [
-    "status",
     "closed_at",
-    "funding_total_usd",
-    "funding_rounds",
     "first_funding_at",
-    "last_funding_at",
-    "milestones",
-    "first_milestone_at",
-    "last_milestone_at",
-    "relationships",
-    "investment_rounds",
-    "invested_companies",
     "first_investment_at",
-    "last_investment_at"
+    "first_milestone_at",
+    "funding_rounds",
+    "funding_total_usd",
+    "invested_companies",
+    "investment_rounds",
+    "last_funding_at",
+    "last_investment_at",
+    "last_milestone_at",
+    "milestones",
+    "relationships",
+    "status",
+    "updated_at"
+  ],
+  "post_outcome_text_columns": [
+    "overview",
+    "description",
+    "tag_list"
+  ],
+  "temporal_proxy_columns": [
+    "first_round_year"
   ],
   "constant_columns": [
     "entity_type",
     "parent_id"
+  ],
+  "phase3_preprocessing_decisions": [
+    "Drop all snapshot/post-outcome leakage columns (including updated_at) and constant columns.",
+    "Exclude or scrub post-outcome exit phrases from overview/description/tag_list before NLP or length features.",
+    "Exclude first_round_year from predictive features (or switch to a fixed 4-year horizon target) to prevent right-censoring bias.",
+    "Treat raised_amount_usd == 0 as NaN with binary flag (first_round_amount_is_zero); audit/cap tiny non-zero rounds (< $5,000).",
+    "Preserve negative days_to_first_round as binary flag (funded_before_founding) and set negative durations to NaN (never sign-flip).",
+    "Repair UTF-8/Latin-1 mojibake (\u00e2/\u00c3) in overview and description before text processing.",
+    "Group rare levels in high-cardinality categoricals (category_code, funding_round_type, country_code) into 'other'.",
+    "Engineer leak-safe relational features from offices, relationships (founders joined <= first_round_at), and degrees."
   ]
 }
