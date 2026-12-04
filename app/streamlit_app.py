@@ -2,6 +2,11 @@
 Phase 6 Deployment — Streamlit Deal-Flow Screening App
 Startup Outcome Prediction (`Operating_Status`: Operating / Acquired / Closed)
 
+Structured into 3 role-tailored pages/tabs:
+  Tab 1: Market & Deal-Flow Insights (Visualizations for Fund Partners & Analysts)
+  Tab 2: Model Performance, Risk & Business Impact (Visualizations for IC & Data Team)
+  Tab 3: Live Model Simulator & Triage Decision (Single Deal + Batch CSV + Enrichment)
+
 Run from project root:
     streamlit run app/streamlit_app.py
 """
@@ -21,12 +26,12 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from src.config import DATA_PROCESSED
+from src.config import DATA_PROCESSED, FIGURES
 from src.enrichment import enrich_company
 from src.scoring import StartupScorer, get_feature_defaults
 
 st.set_page_config(
-    page_title="Startup Deal-Flow Screener | Operating_Status",
+    page_title="Startup Outcome Prediction | Deal-Flow Screener",
     page_icon="📊",
     layout="wide",
 )
@@ -43,6 +48,17 @@ def load_defaults() -> dict:
 
 
 @st.cache_data
+def load_processed_data() -> pd.DataFrame:
+    p = DATA_PROCESSED / "startup_features_t0.parquet"
+    if not p.exists():
+        return pd.DataFrame()
+    df = pd.read_parquet(p)
+    df["first_round_at"] = pd.to_datetime(df["first_round_at"])
+    df["first_round_year"] = df["first_round_at"].dt.year
+    return df
+
+
+@st.cache_data
 def load_reports() -> tuple[dict, dict]:
     p4_path = ROOT / "reports" / "phase4_results.json"
     p5_path = ROOT / "reports" / "phase5_evaluation_results.json"
@@ -53,9 +69,10 @@ def load_reports() -> tuple[dict, dict]:
 
 scorer = load_scorer()
 defaults = load_defaults()
+df_t0 = load_processed_data()
 p4_rep, p5_rep = load_reports()
 
-st.title("📊 Startup Outcome Prediction — Deal-Flow Screener")
+st.title("📊 Startup Outcome Prediction — Deal-Flow Intelligence")
 st.caption(
     f"Target: `Operating_Status` (Operating / Acquired / Closed) at First Funding Round (T₀)  |  "
     f"Frozen Model: `{scorer.p4_meta.get('winner_base_model', 'N/A')}` "
@@ -63,18 +80,142 @@ st.caption(
     f"Reject if P(Closed) ≥ {scorer.reject_thresh:.2%} · Fast-Track if P(Acquired) ≥ {scorer.fast_track_thresh:.2%}"
 )
 
-tab_single, tab_batch, tab_perf = st.tabs(
-    ["🔍 Single Deal Screener", "📂 Batch CSV Scoring", "📈 Model & Governance"]
+tab_market, tab_model, tab_demo = st.tabs(
+    [
+        "📊 1. Market & Deal-Flow Visuals",
+        "📈 2. Model Evaluation & Business Impact",
+        "🤖 3. Live Model Simulator & Triage",
+    ]
 )
 
 # ==============================================================================
-# TAB 1: SINGLE DEAL SCREENER
+# TAB 1: MARKET & DEAL-FLOW VISUALS (Partners & Analysts)
 # ==============================================================================
-with tab_single:
+with tab_market:
+    st.subheader("Market & Deal-Flow Landscape (2005–2009 Funded Cohort)")
+    st.caption("Designed for Fund Partners & Investment Analysts exploring historical startup survival, exits, and sector dynamics at T₀.")
+
+    if not df_t0.empty:
+        # Interactive filters
+        f1, f2, f3 = st.columns(3)
+        years = sorted(df_t0["first_round_year"].unique().tolist())
+        sel_years = f1.multiselect("First-Round Year", years, default=years)
+        geo_opt = f2.selectbox("Geography", ["All", "USA Only", "Non-USA Only"])
+        top_cats = df_t0["category_code_clean"].value_counts().head(12).index.tolist()
+        sel_cats = f3.multiselect("Sectors (leave empty for all)", top_cats, default=[])
+
+        filt = df_t0[df_t0["first_round_year"].isin(sel_years)].copy()
+        if geo_opt == "USA Only":
+            filt = filt[filt["is_usa"] == 1]
+        elif geo_opt == "Non-USA Only":
+            filt = filt[filt["is_usa"] == 0]
+        if sel_cats:
+            filt = filt[filt["category_code_clean"].isin(sel_cats)]
+
+        # KPI Strip
+        k1, k2, k3, k4 = st.columns(4)
+        k1.metric("Startups in Cohort", f"{len(filt):,}")
+        k2.metric("Operating Share", f"{(filt['Operating_Status'] == 'Operating').mean():.1%}")
+        k3.metric("Acquired Share", f"{(filt['Operating_Status'] == 'Acquired').mean():.1%}")
+        k4.metric("Closed Share", f"{(filt['Operating_Status'] == 'Closed').mean():.1%}")
+
+        c_left, c_right = st.columns(2)
+        with c_left:
+            st.markdown("**Outcome Distribution by First-Round Year**")
+            yr_tbl = pd.crosstab(filt["first_round_year"], filt["Operating_Status"], normalize="index")
+            for col in ["Operating", "Acquired", "Closed"]:
+                if col not in yr_tbl.columns:
+                    yr_tbl[col] = 0.0
+            st.bar_chart(yr_tbl[["Operating", "Acquired", "Closed"]])
+
+        with c_right:
+            st.markdown("**Acquired vs Closed Rate Across Top Sectors**")
+            sec_counts = filt["category_code_clean"].value_counts().head(10).index
+            sec_tbl = pd.crosstab(
+                filt[filt["category_code_clean"].isin(sec_counts)]["category_code_clean"],
+                filt[filt["category_code_clean"].isin(sec_counts)]["Operating_Status"],
+                normalize="index",
+            )
+            for col in ["Acquired", "Closed"]:
+                if col not in sec_tbl.columns:
+                    sec_tbl[col] = 0.0
+            st.bar_chart(sec_tbl[["Acquired", "Closed"]].sort_values("Acquired", ascending=False))
+
+        c3, c4 = st.columns(2)
+        with c3:
+            st.markdown("**Outcome Rates by First-Round Type**")
+            rt_tbl = pd.crosstab(filt["first_round_type"], filt["Operating_Status"], normalize="index")
+            for col in ["Acquired", "Closed"]:
+                if col not in rt_tbl.columns:
+                    rt_tbl[col] = 0.0
+            st.bar_chart(rt_tbl[["Acquired", "Closed"]])
+
+        with c4:
+            st.markdown("**Median First-Round Funding (USD) by Outcome**")
+            med_fund = filt.groupby("Operating_Status")["first_round_raised_clean"].median().reindex(["Operating", "Acquired", "Closed"])
+            st.bar_chart(med_fund)
+    else:
+        st.info("Processed dataset not found locally. Showing saved Phase 2 EDA figures.")
+
+    st.divider()
+    st.markdown("**Key EDA & Data Preparation Figures (Phases 2–3)**")
+    p1, p2 = st.columns(2)
+    if (FIGURES / "02_outcome_by_year.png").exists():
+        p1.image(str(FIGURES / "02_outcome_by_year.png"), caption="Outcome Share by First-Round Year (Right-Censoring Audit)", use_container_width=True)
+    if (FIGURES / "05b_category_vs_outcome.png").exists():
+        p2.image(str(FIGURES / "05b_category_vs_outcome.png"), caption="Sector vs Operating_Status", use_container_width=True)
+
+# ==============================================================================
+# TAB 2: MODEL EVALUATION & BUSINESS IMPACT VISUALS (IC & Data Team)
+# ==============================================================================
+with tab_model:
+    st.subheader("Model Validation, Calibration, Business Simulation & Drift Monitoring")
+    st.caption("Designed for the Investment Committee & Data Team to audit model reliability before deploying into live deal-flow triage.")
+
+    if p5_rep:
+        cal_m = p5_rep.get("final_calibrated_test_metrics", {})
+        thr = p5_rep.get("recommended_thresholds", {})
+        st.success(f"**Phase 5 Governance Decision:** {p5_rep.get('decision', 'N/A')}")
+
+        m1, m2, m3, m4 = st.columns(4)
+        m1.metric("OvR PR-AUC (Test 08–09)", f"{cal_m.get('ovr_pr_auc_macro', 0):.4f}")
+        m2.metric("Lift@20% Closed / Acquired", f"{cal_m.get('lift20_Closed', 0):.2f}x / {cal_m.get('lift20_Acquired', 0):.2f}x")
+        m3.metric("Simulated Closed Reduction", f"-{thr.get('simulated_relative_closed_reduction', 0):.1%}")
+        m4.metric("Calibrated Log Loss / Brier", f"{cal_m.get('log_loss', 0):.3f} / {cal_m.get('brier_score', 0):.3f}")
+
+        if "scorecard" in p5_rep:
+            st.markdown("**Phase 1 Business & ML Scorecard**")
+            st.dataframe(pd.DataFrame(p5_rep["scorecard"]), use_container_width=True, hide_index=True)
+
+    st.divider()
+    g1, g2 = st.columns(2)
+    if (FIGURES / "phase4_model_comparison.png").exists():
+        g1.image(str(FIGURES / "phase4_model_comparison.png"), caption="Phase 4: Model Comparison (Temporal CV vs Test 2008–2009)", use_container_width=True)
+    if (FIGURES / "phase5_decision_simulation.png").exists():
+        g2.image(str(FIGURES / "phase5_decision_simulation.png"), caption="Phase 5: Business Decision Simulation (-15% Closed Target)", use_container_width=True)
+
+    g3, g4 = st.columns(2)
+    if (FIGURES / "phase5_lift_gain_curves.png").exists():
+        g3.image(str(FIGURES / "phase5_lift_gain_curves.png"), caption="Phase 5: Cumulative Gains & Lift Curves", use_container_width=True)
+    if (FIGURES / "phase5_shap_summary.png").exists():
+        g4.image(str(FIGURES / "phase5_shap_summary.png"), caption="Phase 5: SHAP Feature Attributions (Closed vs Acquired)", use_container_width=True)
+
+    g5, g6 = st.columns(2)
+    if (FIGURES / "phase5_calibration_curves.png").exists():
+        g5.image(str(FIGURES / "phase5_calibration_curves.png"), caption="Phase 5: Probability Calibration Curves", use_container_width=True)
+    if (FIGURES / "phase6_psi_drift_monitoring.png").exists():
+        g6.image(str(FIGURES / "phase6_psi_drift_monitoring.png"), caption="Phase 6: Feature Drift Monitoring (PSI)", use_container_width=True)
+
+# ==============================================================================
+# TAB 3: LIVE MODEL SIMULATOR & TRIAGE DECISION
+# ==============================================================================
+with tab_demo:
+    st.subheader("Live Deal-Flow Scoring & Triage Simulator")
+    st.caption("Input a startup's T₀ attributes to compute calibrated outcome probabilities and the actionable VC triage decision (Fast-Track / Standard Review / Reject).")
+
     col_form, col_result = st.columns([1.25, 1.0], gap="large")
 
     with col_form:
-        st.subheader("Startup Features at First Funding Round (T₀)")
         with st.form("deal_form"):
             st.markdown("**1. Company & Market**")
             c1, c2, c3 = st.columns(3)
@@ -100,30 +241,18 @@ with tab_single:
 
             c4, c5, c6 = st.columns(3)
             days_to_r1 = c4.number_input("Days Founding → Round 1", min_value=0, max_value=10000, value=365, step=30)
-            in_hub = c5.checkbox("In Major Tech Hub (SF/NYC/Boston/etc.)", value=True)
+            in_hub = c5.checkbox("In Major Tech Hub (SF/NYC/Boston)", value=True)
             has_homepage = c6.checkbox("Has Homepage & Logo", value=True)
 
             st.markdown("**2. First Funding Round (T₀)**")
             r1, r2, r3 = st.columns(3)
-            round_type = r1.selectbox(
-                "First Round Type",
-                ["venture", "series-a", "angel", "seed", "series-b", "other"],
-                index=1,
-            )
-            round_code = r2.selectbox(
-                "First Round Code",
-                ["a", "seed", "angel", "unattributed", "b", "debt_round", "other"],
-                index=0,
-            )
-            raised_usd = r3.number_input(
-                "Amount Raised (USD)", min_value=0, max_value=500_000_000, value=3_000_000, step=250_000
-            )
+            round_type = r1.selectbox("First Round Type", ["venture", "series-a", "angel", "seed", "series-b", "other"], index=1)
+            round_code = r2.selectbox("First Round Code", ["a", "seed", "angel", "unattributed", "b", "debt_round", "other"], index=0)
+            raised_usd = r3.number_input("Amount Raised (USD)", min_value=0, max_value=500_000_000, value=3_000_000, step=250_000)
 
             r4, r5 = st.columns(2)
             r1_participants = r4.number_input("Round Participants", min_value=0, max_value=50, value=2)
-            trailing_ratio = r5.number_input(
-                "Raised / Trailing Market Median Ratio", min_value=0.05, max_value=50.0, value=1.0, step=0.1
-            )
+            trailing_ratio = r5.number_input("Raised / Trailing Market Median Ratio", min_value=0.05, max_value=50.0, value=1.0, step=0.1)
 
             st.markdown("**3. Investors at T₀**")
             i1, i2, i3 = st.columns(3)
@@ -151,14 +280,10 @@ with tab_single:
             office_count = m2.number_input("Offices at T₀", min_value=0, max_value=20, value=1)
 
             st.markdown("**5. Optional External Enrichment (Analyst Context Only — NOT Model Input)**")
-            domain_input = st.text_input(
-                "Company Domain (try `acme-demo.io`, `notion.so`, or `stripe.com`)",
-                value="acme-demo.io",
-            )
+            domain_input = st.text_input("Company Domain (try `acme-demo.io`, `notion.so`, or `stripe.com`)", value="acme-demo.io")
 
-            submitted = st.form_submit_button("Score Startup", type="primary", use_container_width=True)
+            st.form_submit_button("Score Startup", type="primary", use_container_width=True)
 
-    # Build feature dictionary starting from Phase 3 medians/modes
     row = dict(defaults)
     inv_total = vc_count + angel_count + corp_count
     row.update(
@@ -217,18 +342,18 @@ with tab_single:
     decision = result["decision"]
 
     with col_result:
-        st.subheader("Model Recommendation")
+        st.subheader("Actionable Triage Decision")
         if decision == "Fast-Track":
-            st.success(f"### 🟢 {decision}\nHigh predicted exit potential (`P(Acquired) = {probs['Acquired']:.1%}`). Advance to deep due diligence.")
+            st.success(f"### 🟢 {decision}\nHigh exit potential (`P(Acquired) = {probs['Acquired']:.1%}` ≥ `{scorer.fast_track_thresh:.1%}`). Advance immediately to deep due diligence.")
         elif decision == "Reject / Deprioritize":
-            st.error(f"### 🔴 {decision}\nElevated closure risk (`P(Closed) = {probs['Closed']:.1%}` ≥ `{scorer.reject_thresh:.1%}`). Auto-deprioritize before heavy DD.")
+            st.error(f"### 🔴 {decision}\nElevated closure risk (`P(Closed) = {probs['Closed']:.1%}` ≥ `{scorer.reject_thresh:.1%}`). Auto-deprioritize before heavy analyst DD hours.")
         else:
-            st.warning(f"### 🟡 {decision}\nBalanced risk/reward profile. Route to standard analyst screening.")
+            st.warning(f"### 🟡 {decision}\nModerate risk/reward profile. Route to standard analyst screening queue.")
 
-        m1, m2, m3 = st.columns(3)
-        m1.metric("P(Operating)", f"{probs['Operating']:.1%}")
-        m2.metric("P(Acquired)", f"{probs['Acquired']:.1%}")
-        m3.metric("P(Closed)", f"{probs['Closed']:.1%}")
+        p1, p2, p3 = st.columns(3)
+        p1.metric("P(Operating)", f"{probs['Operating']:.1%}")
+        p2.metric("P(Acquired)", f"{probs['Acquired']:.1%}")
+        p3.metric("P(Closed)", f"{probs['Closed']:.1%}")
 
         prob_df = pd.DataFrame(
             {"Class": ["Operating", "Acquired", "Closed"], "Probability": [probs["Operating"], probs["Acquired"], probs["Closed"]]}
@@ -237,7 +362,7 @@ with tab_single:
 
         st.divider()
         st.subheader("🌐 External Enrichment (Context Only)")
-        st.caption("Decoupled from ML inference to prevent look-ahead leakage.")
+        st.caption("Strictly decoupled from ML inference to prevent look-ahead leakage.")
         enrich = enrich_company(domain_input, category=category)
         if enrich.get("status") == "no_domain":
             st.info(enrich["message"])
@@ -249,59 +374,25 @@ with tab_single:
             st.markdown(f"**Hiring Signal:** {enrich.get('hiring_signal')}")
             st.caption(f"Source: {enrich.get('source')} · Used in model: `{enrich.get('used_in_model')}`")
 
-# ==============================================================================
-# TAB 2: BATCH SCORING
-# ==============================================================================
-with tab_batch:
-    st.subheader("Score a Batch of Startups (CSV)")
-    st.write("Upload a CSV containing Phase 3 `T₀` feature columns, or run a live demo on 25 startups from the held-out 2008–2009 cohort.")
+    st.divider()
+    with st.expander("📂 Batch CSV Deal-Flow Scoring (Upload or Demo 25 Startups)"):
+        uploaded = st.file_uploader("Upload CSV with Phase 3 T₀ columns", type=["csv"])
+        run_demo = st.button("Score 25 Sample Startups from Held-Out Test (2008–2009)")
+        batch_df = None
+        if uploaded is not None:
+            batch_df = pd.read_csv(uploaded)
+        elif run_demo and not df_t0.empty:
+            batch_df = df_t0[df_t0["first_round_year"].isin([2008, 2009])].head(25).copy()
 
-    uploaded = st.file_uploader("Upload CSV", type=["csv"])
-    run_demo = st.button("Load 25 Sample Startups from Test (2008–2009)")
-
-    batch_df = None
-    if uploaded is not None:
-        batch_df = pd.read_csv(uploaded)
-    elif run_demo:
-        p_path = DATA_PROCESSED / "startup_features_t0.parquet"
-        if p_path.exists():
-            full_df = pd.read_parquet(p_path)
-            full_df["first_round_at"] = pd.to_datetime(full_df["first_round_at"])
-            batch_df = full_df[full_df["first_round_at"].dt.year.isin([2008, 2009])].head(25).copy()
-
-    if batch_df is not None:
-        scored = scorer.score_batch(batch_df)
-        if "Operating_Status" in batch_df.columns:
-            scored["Actual_Status"] = batch_df["Operating_Status"].values
-        st.write("Triage Summary:", scored["Decision"].value_counts().to_dict())
-        st.dataframe(scored.sort_values("P_Acquired", ascending=False), use_container_width=True)
-        st.download_button(
-            "Download Scored CSV",
-            scored.to_csv(index=False).encode("utf-8"),
-            file_name="scored_startups.csv",
-            mime="text/csv",
-        )
-
-# ==============================================================================
-# TAB 3: MODEL & GOVERNANCE
-# ==============================================================================
-with tab_perf:
-    st.subheader("Phase 4 & 5 Evaluation Summary (Held-Out Test 2008–2009)")
-    if p5_rep:
-        st.info(f"**Phase 5 Governance Decision:** {p5_rep.get('decision', 'N/A')}")
-        if "scorecard" in p5_rep:
-            st.dataframe(pd.DataFrame(p5_rep["scorecard"]), use_container_width=True)
-    if p4_rep:
-        st.markdown("**Top Predictive Drivers (Permutation Importance on Test 2008–2009):**")
-        top_imp = pd.DataFrame(p4_rep.get("top20_permutation_importance", [])[:10])
-        if not top_imp.empty:
-            st.dataframe(top_imp, use_container_width=True)
-
-    st.markdown(
-        """
-        ### Key Limitations & Monitoring Commitments
-        - **Right-censoring:** Trained on the Dec 2013 Crunchbase snapshot; newer vintages have less time to close/exit.
-        - **Funded companies only:** Applicable only at or after a startup's first dated funding round ($T_0$).
-        - **Monitoring:** Track PSI drift on `first_round_raised_clean`, `category_code_clean`, and `r1_investor_count`, plus quarterly calibration checks before moving out of shadow mode.
-        """
-    )
+        if batch_df is not None:
+            scored = scorer.score_batch(batch_df)
+            if "Operating_Status" in batch_df.columns:
+                scored["Actual_Status"] = batch_df["Operating_Status"].values
+            st.write("Triage Summary:", scored["Decision"].value_counts().to_dict())
+            st.dataframe(scored.sort_values("P_Acquired", ascending=False), use_container_width=True)
+            st.download_button(
+                "Download Scored CSV",
+                scored.to_csv(index=False).encode("utf-8"),
+                file_name="scored_startups.csv",
+                mime="text/csv",
+            )
