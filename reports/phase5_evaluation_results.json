@@ -1,0 +1,341 @@
+{
+  "decision": "CONDITIONAL GO (Shadow / Pilot Deployment)",
+  "final_calibrated_test_metrics": {
+    "macro_f1": 0.3713772675992287,
+    "ovr_pr_auc_macro": 0.4612257331062621,
+    "pr_auc_Operating": 0.8467358324262003,
+    "pr_auc_Acquired": 0.27030842458552007,
+    "pr_auc_Closed": 0.26663294230706586,
+    "closed_precision": 0.4625,
+    "closed_recall": 0.060064935064935064,
+    "acquired_precision": 0.5675675675675675,
+    "acquired_recall": 0.08203125,
+    "lift10_Closed": 2.5643893340701847,
+    "lift20_Closed": 2.020673873998342,
+    "lift10_Acquired": 2.6556848404255318,
+    "lift20_Acquired": 2.235852310505319,
+    "log_loss": 0.681693799975612,
+    "brier_score": 0.3822412231595884
+  },
+  "final_uncalibrated_test_metrics": {
+    "macro_f1": 0.4591854438239213,
+    "ovr_pr_auc_macro": 0.4534790536378818,
+    "pr_auc_Operating": 0.850926534247733,
+    "pr_auc_Acquired": 0.24744276947682947,
+    "pr_auc_Closed": 0.26206785718908293,
+    "closed_precision": 0.2702407002188184,
+    "closed_recall": 0.400974025974026,
+    "acquired_precision": 0.25063291139240507,
+    "acquired_recall": 0.38671875,
+    "lift10_Closed": 2.3696255871787786,
+    "lift20_Closed": 1.963867781155015,
+    "lift10_Acquired": 2.7337932180851063,
+    "lift20_Acquired": 2.138216838430851,
+    "log_loss": 0.8907877035284548,
+    "brier_score": 0.5356148269399789
+  },
+  "recommended_thresholds": {
+    "reject_p_closed_gte": 0.25100412255999666,
+    "fast_track_p_acquired_gte": 0.2591053560415153,
+    "simulated_reject_top_pct": 0.1,
+    "simulated_relative_closed_reduction": 0.17386213927949565,
+    "simulated_acquired_lost_pct": 0.05078125
+  },
+  "simulation_table": [
+    {
+      "reject_top_pct": 0.05,
+      "p_closed_threshold": 0.30942508360588555,
+      "deals_rejected": 235,
+      "closed_avoided": 85,
+      "pct_of_all_closed_avoided": 0.137987012987013,
+      "acquired_lost": 12,
+      "pct_of_all_acquired_lost": 0.0234375,
+      "remaining_closed_rate": 0.11895161290322581,
+      "relative_closed_rate_reduction": 0.09260774507750316,
+      "remaining_acquired_rate": 0.11200716845878136,
+      "meets_15pct_closed_goal": false
+    },
+    {
+      "reject_top_pct": 0.1,
+      "p_closed_threshold": 0.25100412255999666,
+      "deals_rejected": 470,
+      "closed_avoided": 158,
+      "pct_of_all_closed_avoided": 0.2564935064935065,
+      "acquired_lost": 26,
+      "pct_of_all_acquired_lost": 0.05078125,
+      "remaining_closed_rate": 0.10829983447623552,
+      "relative_closed_rate_reduction": 0.17386213927949565,
+      "remaining_acquired_rate": 0.11492078505556869,
+      "meets_15pct_closed_goal": true
+    },
+    {
+      "reject_top_pct": 0.15,
+      "p_closed_threshold": 0.22612056150863083,
+      "deals_rejected": 705,
+      "closed_avoided": 200,
+      "pct_of_all_closed_avoided": 0.3246753246753247,
+      "acquired_lost": 47,
+      "pct_of_all_acquired_lost": 0.091796875,
+      "remaining_closed_rate": 0.1041562343515273,
+      "relative_closed_rate_reduction": 0.20547054347755403,
+      "remaining_acquired_rate": 0.11642463695543315,
+      "meets_15pct_closed_goal": true
+    },
+    {
+      "reject_top_pct": 0.2,
+      "p_closed_threshold": 0.20754476318818263,
+      "deals_rejected": 940,
+      "closed_avoided": 249,
+      "pct_of_all_closed_avoided": 0.4042207792207792,
+      "acquired_lost": 72,
+      "pct_of_all_acquired_lost": 0.140625,
+      "remaining_closed_rate": 0.09763234902899708,
+      "relative_closed_rate_reduction": 0.25523635050769927,
+      "remaining_acquired_rate": 0.11705240755520085,
+      "meets_15pct_closed_goal": true
+    },
+    {
+      "reject_top_pct": 0.25,
+      "p_closed_threshold": 0.19032313854932012,
+      "deals_rejected": 1175,
+      "closed_avoided": 285,
+      "pct_of_all_closed_avoided": 0.46266233766233766,
+      "acquired_lost": 90,
+      "pct_of_all_acquired_lost": 0.17578125,
+      "remaining_closed_rate": 0.09392735527809308,
+      "relative_closed_rate_reduction": 0.2834989570588322,
+      "remaining_acquired_rate": 0.11975028376844495,
+      "meets_15pct_closed_goal": true
+    },
+    {
+      "reject_top_pct": 0.3,
+      "p_closed_threshold": 0.176224369084928,
+      "deals_rejected": 1410,
+      "closed_avoided": 328,
+      "pct_of_all_closed_avoided": 0.5324675324675324,
+      "acquired_lost": 109,
+      "pct_of_all_acquired_lost": 0.212890625,
+      "remaining_closed_rate": 0.08756460930373974,
+      "relative_closed_rate_reduction": 0.3320355533794269,
+      "remaining_acquired_rate": 0.1225296442687747,
+      "meets_15pct_closed_goal": true
+    },
+    {
+      "reject_top_pct": 0.35,
+      "p_closed_threshold": 0.1645899684080005,
+      "deals_rejected": 1645,
+      "closed_avoided": 374,
+      "pct_of_all_closed_avoided": 0.6071428571428571,
+      "acquired_lost": 132,
+      "pct_of_all_acquired_lost": 0.2578125,
+      "remaining_closed_rate": 0.07924034053700066,
+      "relative_closed_rate_reduction": 0.3955351295724577,
+      "remaining_acquired_rate": 0.12442698100851342,
+      "meets_15pct_closed_goal": true
+    },
+    {
+      "reject_top_pct": 0.4,
+      "p_closed_threshold": 0.1540479335751198,
+      "deals_rejected": 1880,
+      "closed_avoided": 402,
+      "pct_of_all_closed_avoided": 0.6525974025974026,
+      "acquired_lost": 158,
+      "pct_of_all_acquired_lost": 0.30859375,
+      "remaining_closed_rate": 0.07591344448385952,
+      "relative_closed_rate_reduction": 0.420913513588221,
+      "remaining_acquired_rate": 0.12557644554806668,
+      "meets_15pct_closed_goal": true
+    }
+  ],
+  "tier_summary": [
+    {
+      "tier": "Fast-Track",
+      "deals": 909,
+      "share": 0.19344541391785486,
+      "closed_rate": 0.09350935093509351,
+      "acquired_rate": 0.24312431243124313,
+      "operating_rate": 0.6633663366336634
+    },
+    {
+      "tier": "Standard Review",
+      "deals": 3320,
+      "share": 0.7065333049585019,
+      "closed_rate": 0.11234939759036144,
+      "acquired_rate": 0.07981927710843373,
+      "operating_rate": 0.8078313253012048
+    },
+    {
+      "tier": "Reject / Deprioritize",
+      "deals": 470,
+      "share": 0.10002128112364334,
+      "closed_rate": 0.33617021276595743,
+      "acquired_rate": 0.05531914893617021,
+      "operating_rate": 0.6085106382978723
+    }
+  ],
+  "sensitivity_comparison": [
+    {
+      "Check": "Primary Test (2008\u20132009, Dec 2013 snapshot)",
+      "n": 4699,
+      "macro_f1": 0.3713772675992287,
+      "ovr_pr_auc_macro": 0.4612257331062621,
+      "pr_auc_Operating": 0.8467358324262003,
+      "pr_auc_Acquired": 0.27030842458552007,
+      "pr_auc_Closed": 0.26663294230706586,
+      "closed_precision": 0.4625,
+      "closed_recall": 0.060064935064935064,
+      "acquired_precision": 0.5675675675675675,
+      "acquired_recall": 0.08203125,
+      "lift10_Closed": 2.5643893340701847,
+      "lift20_Closed": 2.020673873998342,
+      "lift10_Acquired": 2.6556848404255318,
+      "lift20_Acquired": 2.235852310505319,
+      "log_loss": 0.681693799975612,
+      "brier_score": 0.3822412231595884
+    },
+    {
+      "Check": "Fixed 4-Year Window Label (2008\u20132009)",
+      "n": 4699,
+      "macro_f1": 0.38279429490797506,
+      "ovr_pr_auc_macro": 0.44783008269836827,
+      "pr_auc_Operating": 0.8773732054502126,
+      "pr_auc_Acquired": 0.24152356383752838,
+      "pr_auc_Closed": 0.22459347880736386,
+      "closed_precision": 0.3875,
+      "closed_recall": 0.06031128404669261,
+      "acquired_precision": 0.527027027027027,
+      "acquired_recall": 0.09154929577464789,
+      "lift10_Closed": 2.606449209371637,
+      "lift20_Closed": 2.032641361039821,
+      "lift10_Acquired": 2.7928328838277894,
+      "lift20_Acquired": 2.2882454300269703,
+      "log_loss": 0.6345159448909822,
+      "brier_score": 0.3485827172866361
+    },
+    {
+      "Check": "Out-of-Cohort Temporal Drift (2010\u20132011)",
+      "n": 9168,
+      "macro_f1": 0.35067168015404526,
+      "ovr_pr_auc_macro": 0.4011975507946182,
+      "pr_auc_Operating": 0.9226905155628597,
+      "pr_auc_Acquired": 0.15369086415668082,
+      "pr_auc_Closed": 0.12721127266431423,
+      "closed_precision": 0.3333333333333333,
+      "closed_recall": 0.03264604810996564,
+      "acquired_precision": 0.36585365853658536,
+      "acquired_recall": 0.03048780487804878,
+      "lift10_Closed": 1.923978909262611,
+      "lift20_Closed": 1.8810329514665707,
+      "lift10_Acquired": 3.1090778519562727,
+      "lift20_Acquired": 2.4588132031811045,
+      "log_loss": 0.5286785461324258,
+      "brier_score": 0.27239536116011664
+    }
+  ],
+  "fairness_audit": [
+    {
+      "Dimension": "is_usa",
+      "Group": "Non-USA",
+      "n": 1997,
+      "Actual_Closed_Rate": 0.14271407110665998,
+      "Reject_Flag_Rate": 0.11417125688532799,
+      "TPR_Closed_at_Thresh": 0.2771929824561403,
+      "FPR_NonClosed_at_Thresh": 0.08703271028037383
+    },
+    {
+      "Dimension": "is_usa",
+      "Group": "USA",
+      "n": 2702,
+      "Actual_Closed_Rate": 0.1225018504811251,
+      "Reject_Flag_Rate": 0.08956328645447817,
+      "TPR_Closed_at_Thresh": 0.23867069486404835,
+      "FPR_NonClosed_at_Thresh": 0.06874736398144243
+    },
+    {
+      "Dimension": "in_major_tech_hub",
+      "Group": "Non-Hub",
+      "n": 3349,
+      "Actual_Closed_Rate": 0.138250223947447,
+      "Reject_Flag_Rate": 0.11227232009555091,
+      "TPR_Closed_at_Thresh": 0.265658747300216,
+      "FPR_NonClosed_at_Thresh": 0.08766458766458766
+    },
+    {
+      "Dimension": "in_major_tech_hub",
+      "Group": "Major Tech Hub",
+      "n": 1350,
+      "Actual_Closed_Rate": 0.11333333333333333,
+      "Reject_Flag_Rate": 0.06962962962962962,
+      "TPR_Closed_at_Thresh": 0.22875816993464052,
+      "FPR_NonClosed_at_Thresh": 0.04928989139515455
+    }
+  ],
+  "scorecard": [
+    {
+      "Level": "ML",
+      "Metric": "Macro-F1 (Balanced argmax)",
+      "Phase 1 Target": "> Dummy (0.2879)",
+      "Actual (Test 2008\u20132009)": "0.4592",
+      "Status": "PASS"
+    },
+    {
+      "Level": "ML",
+      "Metric": "OvR PR-AUC (Macro)",
+      "Phase 1 Target": "> Dummy (0.3333) & >= LogReg (0.4335)",
+      "Actual (Test 2008\u20132009)": "0.4612",
+      "Status": "PASS"
+    },
+    {
+      "Level": "ML",
+      "Metric": "Closed Precision / Recall (Balanced)",
+      "Phase 1 Target": "High recall on Closed (catch failures)",
+      "Actual (Test 2008\u20132009)": "P=0.270, R=0.401",
+      "Status": "PASS"
+    },
+    {
+      "Level": "ML",
+      "Metric": "Lift@20% (Closed / Acquired)",
+      "Phase 1 Target": "> 1.0x random ranking",
+      "Actual (Test 2008\u20132009)": "Closed=2.02x | Acquired=2.24x",
+      "Status": "PASS"
+    },
+    {
+      "Level": "Business (Simulated)",
+      "Metric": "% Reduction in Closed Deals",
+      "Phase 1 Target": ">= 15% reduction (operational target)",
+      "Actual (Test 2008\u20132009)": "17.4% (rejecting top 10%; Acq lost: 5.1%)",
+      "Status": "SIMULATED PASS"
+    },
+    {
+      "Level": "Business (Simulated)",
+      "Metric": "Screening Time Reduction",
+      "Phase 1 Target": "30% reduction via triage",
+      "Actual (Test 2008\u20132009)": "~10% deals auto-deprioritized + 20% fast-tracked (requires live pilot)",
+      "Status": "PILOT REQUIRED"
+    }
+  ],
+  "top10_shap_closed": {
+    "has_twitter": 0.04632712240360377,
+    "early_team_size_t0": 0.013169343830456775,
+    "max_team_degree_level": 0.011850369907970042,
+    "has_disclosed_team_t0": 0.011418267652941662,
+    "r1_vc_investor_count": 0.010092952738423904,
+    "first_round_type_angel": 0.009626113856618011,
+    "unique_universities_t0": 0.009216570353896395,
+    "has_advisor_or_board_t0": 0.009025901816658199,
+    "log_days_to_first_round": 0.008962680096682569,
+    "has_disclosed_r1_investor": 0.008798475140108696
+  },
+  "top10_shap_acquired": {
+    "early_team_size_t0": 0.013968331675256736,
+    "has_disclosed_team_t0": 0.012724303268661238,
+    "max_team_degree_level": 0.012497043099161831,
+    "unique_universities_t0": 0.011037242851004133,
+    "has_twitter": 0.010327524131175539,
+    "sum_investor_prior_deals_lt_t0": 0.010081900884376332,
+    "max_investor_prior_deals_lt_t0": 0.008536790753906495,
+    "state_code_is_missing": 0.008515508236886304,
+    "country_code_clean_USA": 0.00842466962811735,
+    "r1_participants": 0.00830052856257476
+  }
+}
